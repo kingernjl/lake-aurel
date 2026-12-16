@@ -1,0 +1,8 @@
+{
+ "name":"lake-aurel",
+ "version":"1.0.0",
+ "private":true,
+ "scripts":{"build":"node build.cjs","build:web":"node build.cjs --web","dev":"node build.cjs --dev"},
+ "dependencies":{"three":"0.179.1","simplex-noise":"4.0.3"},
+ "devDependencies":{"esbuild":"0.28.2"}
+}

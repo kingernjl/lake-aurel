@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>云岫湖 · LAKE AUREL</title>
+<style>
+:root{color-scheme:dark;--gold:#ffe1a8;--edge:clamp(22px,3vw,58px);--muted:#dce7e7bf;--line:1px solid #dbeaf535}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#102327;color:#fffdf6;overflow:hidden;user-select:none;font:14px "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-weight:400;letter-spacing:.065em}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;cursor:pointer;background:none;padding:0}
+button{transition:background .2s,border-color .2s,transform .2s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:hover{background:#fbfcfa26;border-color:#fffbef8a}button:active{transform:scale(.965)}
+button:focus-visible{outline:2px solid #ffe3ad;outline-offset:4px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+canvas#game{display:block;width:100vw;height:100dvh;outline:none;touch-action:none;cursor:grab}canvas#game.drag{cursor:grabbing}
+[hidden],body.tour #hud,body.tour #touch,body.clean #hud,body.clean #photo,body.clean #touch,body.photo #hud,body.menu #hud,body.menu #touch{display:none!important}
+#hud,#photo,#touch{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #0009}
+#hud{background:linear-gradient(180deg,#05182059 0%,#05182000 19%,#05182000 76%,#04111c9c 100%)}
+#hud button,#photo button,#photo input,#touch>*{pointer-events:auto}
+.brand,.top,.left,.right,.keys,#compass,.photoBar,.photoTop,.legend{position:absolute;display:flex;align-items:center}
+.brand{left:var(--edge);top:calc(var(--edge) * .79);gap:14px}
+.logo{width:53px;height:44px;stroke-width:1.55;filter:drop-shadow(0 2px 5px #06252d69)}
+.word{font:600 24px 'STSong','SimSun',serif;letter-spacing:.23em;white-space:nowrap}
+.en{display:block;margin-top:5px;letter-spacing:.32em;font:500 10px 'Segoe UI',sans-serif;letter-spacing:.305em}
+.top{right:var(--edge);top:calc(var(--edge) * .79);gap:10px}
+.round,.pill,.keys,.photoBar,.legend{background:#13232e52;border:1px solid #fff4;box-shadow:0 3px 14px #00151f12;backdrop-filter:blur(14px);border-radius:32px}
+.round{width:43px;height:43px}
+.pill{height:43px;padding:0 17px;gap:11px}
+.round:hover,.pill:hover{background:#1427318c}
+#compass{width:270px;height:49px;top:calc(var(--edge) * .8);left:50%;transform:translateX(-50%);mask-image:linear-gradient(to right,transparent,black 25% 75%,transparent);filter:drop-shadow(0 1px 3px #1423278c)}
+.left{left:var(--edge);bottom:calc(var(--edge)*.91);gap:15px}
+.left #loc{font:500 clamp(22px,1.78vw,31px) 'STSong','SimSun',serif;letter-spacing:.135em}
+.meta{display:flex;gap:11px;align-items:center;color:#f7fbffdd;font-size:12px;letter-spacing:.11em;margin-top:8px}
+.meta i{height:10px;width:1px;background:#ffffff6e}
+#mapOpen{width:52px;height:52px;border-color:#fffe;position:relative}
+#mapOpen svg{width:23px;height:23px}
+.right{right:var(--edge);bottom:calc(var(--edge)*.91);gap:10px}
+#day svg{color:var(--gold)}
+.num{font-family:'Segoe UI',sans-serif;font-size:15px;font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:.05em}
+.keys{left:50%;bottom:calc(var(--edge)*.91);transform:translateX(-50%);padding:10px 19px;gap:16px;background:#101d2761;border-color:#ffffff33;white-space:nowrap;font-size:12px}
+.keys>span,.keys button{display:flex;align-items:center;gap:7px}
+.keys button{border-radius:5px}
+.keys svg{height:17px;width:17px}
+kbd{font:600 11px 'Segoe UI',sans-serif;letter-spacing:.075em;display:inline-grid;place-items:center;border:1px solid #fffa;border-radius:5px;height:21px;min-width:21px;padding:0 4px;color:#fff}
+#endTour{display:none;position:fixed;bottom:26px;right:28px;font-size:12px;color:#fff;background:#0a1b24a1}
+ body.tour #endTour{display:flex;animation:fadeHint 4.5s forwards}
+ body.tour #endTour:hover{animation:none}
+ @keyframes fadeHint{0%,65%{opacity:1}100%{opacity:0}}
+ #notice,#printing{z-index:8;position:fixed;left:50%;top:16%;transform:translate(-50%,-8px);padding:12px 24px;border-radius:32px;background:#0a1b24b8;backdrop-filter:blur(14px);border:var(--line);opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;font-size:13px}
+#notice.on,#printing{opacity:1;transform:translate(-50%,0)}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#04111950;backdrop-filter:blur(4px);padding:18px;z-index:4}
+.panel{background:linear-gradient(140deg,#1c3438ee,#0f1d25f2);border:var(--line);backdrop-filter:blur(27px);box-shadow:0 18px 90px #00111c4d;border-radius:25px;width:min(438px,100%);max-height:94dvh;overflow:auto;padding:27px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}
+h2{margin:0;letter-spacing:.14em;font:500 24px SimSun,serif;letter-spacing:.12em}
+.head .round{width:33px;height:33px}.head .en{font-size:9px;color:var(--gold);margin:0 0 6px}
+.label{color:var(--muted);font-size:13px;margin:18px 0 10px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;padding:4px;background:#0003;gap:4px;border-radius:12px}
+.row button{flex:1;padding:10px 5px;border-radius:9px;font-size:13px}
+.row button.on,.primary{background:#fae8c7;color:#19272d;text-shadow:none}
+input[type=range]{width:100%;height:4px;accent-color:#ffe6b9}
+#help{border-top:var(--line);margin-top:22px;padding:14px 0 0;line-height:2.1;font-size:12px;color:var(--muted);letter-spacing:.04em}
+#help span{float:right;color:#fff}
+#atlas{width:min(790px,100%)}.atlasGrid{display:grid;grid-template-columns:1fr 230px;gap:22px}
+#chart{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:17px;border:var(--line);align-self:center}
+#map{width:100%;height:100%;position:absolute;inset:0}
+#chart button,#here{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;font:600 12px "Segoe UI";border-radius:50%;background:#172f36ed;border:1px solid #fef3cdc9}
+#chart button.done{background:var(--gold);color:#1d2e2f}
+#chart button:hover{box-shadow:0 0 0 5px #fff4}
+#here{width:12px;height:12px;border:2px solid white;background:#29cfa7;box-shadow:0 0 0 6px #63eed345;pointer-events:none}
+#routes{display:flex;flex-direction:column;gap:8px}
+#routes button{padding:12px 14px;border-radius:12px;justify-content:flex-start;background-color:#fff1;flex:1;text-align:left;font-size:15px}
+#routes button:hover{background:#fff2}
+#routes b{color:var(--gold);font:500 12px 'Segoe UI';width:25px}
+#routes small{font-size:10px;display:block;color:var(--muted);margin-top:3px;letter-spacing:.1em}
+#routes svg{margin-left:auto;width:17px;color:var(--gold)}
+.hint{color:#dae6e5be;font-size:12px;margin:15px 1px 0;line-height:1.7}
+#photo{display:none}body.photo #photo{display:block}
+.photoTop{top:var(--edge);right:var(--edge);gap:14px}
+.photoBar{gap:14px;bottom:var(--edge);left:50%;transform:translateX(-50%);padding:9px 12px 9px 23px;white-space:nowrap;background:#10232ac4;font-size:13px}
+.photoBar #fov{width:134px}.photoBar .row button{padding:8px 11px}
+.primary{border-radius:28px;padding:12px 19px}.primary:hover{background:#fff6e7}
+#lines{position:absolute;inset:0;background:linear-gradient(90deg,transparent 33.27%,#fff5 33.33%,transparent 33.4%,transparent 66.6%,#fff5 66.67%,transparent 66.74%),linear-gradient(0deg,transparent 33.23%,#fff6 33.33%,transparent 33.44%,transparent 66.54%,#fff6 66.67%,transparent 66.78%)}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 75%,#355052,#142832 60%,#0d1b23);z-index:10}
+#load .logo{width:74px;height:63px;margin-bottom:24px}
+#load .word{font-size:36px;margin-left:.23em}
+#load .en{margin-top:13px;letter-spacing:.52em;color:var(--gold)}
+#load .track{width:210px;height:2px;background:#fff2;margin:40px auto 15px;overflow:hidden}
+#load .track:after{content:"";display:block;height:100%;width:46%;background:#ffe3ae;animation:travel 1.4s infinite ease-in-out alternate}
+@keyframes travel{from{transform:translateX(-65%)}to{transform:translateX(185%)}}
+#status{font-size:12px;color:var(--muted);letter-spacing:.14em}
+#touch{display:none}#touch>*{position:absolute;touch-action:none}
+#stick{width:113px;height:113px;bottom:95px;left:34px;border:var(--line);background:#fff1;border-radius:50%}
+#nub{display:block;margin:35px;width:41px;height:41px;border-radius:50%;background:#fffa}
+#touchbtn{bottom:103px;right:30px;display:grid;grid-template-columns:repeat(2,48px);gap:10px}
+#touchbtn .round{background:#1236}
+@media(max-width:1080px){.keys{gap:10px;padding:9px 12px}.keys .extra{display:none}.left{gap:10px}}
+@media(max-width:870px),(pointer:coarse){.keys{display:none}.atlasGrid{grid-template-columns:1fr 190px}.photoBar{gap:7px;padding:7px 11px}.photoBar #fov{width:85px}}
+@media(pointer:coarse){#touch{display:block}}
+@media(max-width:680px){:root{--edge:16px}.brand{gap:6px}.word{font-size:17px}.en{font-size:7px}.logo{width:37px}#compass{display:none}.round{width:36px;height:36px}.top{gap:6px}.pill{padding:0 12px;height:37px;gap:7px}.left #loc{font-size:18px}.meta{font-size:10px;gap:6px}.num{font-size:12px}#mapOpen{width:40px;height:40px}.atlasGrid{display:block}#routes{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:5px}#routes button{font-size:12px;padding:8px 6px;gap:3px}.panel{padding:17px}#routes small{display:none}.photoBar{flex-wrap:wrap;width:93%;justify-content:center}.photoBar #fov{width:80px}.photoBar .row button{padding:8px}.photoBar .primary{padding:9px 12px}.photoBar>span{display:none}#notice{max-width:95%;white-space:normal}}
+@media(max-height:520px){.keys{display:none}#compass{display:none}#stick{bottom:65px}#touchbtn{bottom:70px}.left,.right{bottom:10px}.brand,.top{top:10px}}
+
+body.photo{background:#05090a}
+body.photo #game,body.photo #lines{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(100vw,177.777778dvh);height:min(56.25vw,100dvh)}
+@media(max-width:414px){.dayText,#day svg:last-child{display:none}.meta{font-size:9.5px}.right{gap:5px}}
+@media(max-width:345px){.meta i,#elevation{display:none}.left #loc{font-size:16px}}
+</style></head>
+<body>
+<svg aria-hidden="true" style="position:fixed;width:0;height:0"><defs>
+<symbol id="crest" viewBox="0 0 58 46"><path d="M2 32 17 12l6 7L34 3l22 29H2m12 0 9-13m1 0 6-2 4 2 4-3 5 1M9 37h40M17 42h24"/><path d="m31 32 7-10 8 10M13 18l4 2 3-3"/></symbol>
+</defs></svg>
+<canvas id="game" tabindex="0" aria-label="云岫湖自由探索"></canvas>
+<div id="hud">
+ <div class="brand"><svg class="logo"><use href="#crest"/></svg><div><div class="word">云岫湖</div><span class="en">LAKE AUREL</span></div></div>
+ <canvas id="compass" width="540" height="98"></canvas>
+ <div class="top">
+ <button class="round" id="audio" data-icon="mute" title="环境音 · V"></button>
+ <button class="round" id="camera" data-icon="camera" title="摄影模式 · P"></button>
+ <button class="round" id="settings" data-icon="settings" title="设置与按键 · Tab"></button>
+ <button class="round" id="full" data-icon="full" title="全屏"></button></div>
+ <div class="left"><button class="round" id="mapOpen" data-icon="map" title="探索地图 · M"></button><div><div id="loc">南岸栈桥</div><div class="meta"><span id="mode">徒步</span><i></i><span id="elevation">海拔 1,286 m</span></div></div></div>
+ <div class="keys" id="hints"></div>
+ <div class="right"><button id="tour" class="round" data-icon="tour" title="自动巡游 · G"></button><button class="pill" id="day" title="切换时段 · T"></button></div>
+</div>
+<div id="touch"><div id="stick"><i id="nub"></i></div><div id="touchbtn"><button class="round" id="up">↑</button><button class="round" id="air">飞</button><button class="round" id="down">↓</button><button class="round" id="board">舟</button></div></div>
+<div id="photo"><div id="lines" hidden></div>
+ <div class="photoTop"><button class="pill" id="thirds">三分线</button><button class="pill" id="exitPhoto">退出摄影</button></div>
+ <div class="photoBar"><span>视角</span><input type="range" id="fov" aria-label="镜头视角" min="20" max="90" value="61"><span id="deg">61°</span><div class="row" id="res"><button>1080p</button><button>4K</button><button class="on">8K</button></div><button class="primary" id="shoot">保存照片</button></div>
+</div>
+<div id="overlay" hidden>
+ <section class="panel" id="opts" hidden>
+ <div class="head"><div><span class="en">PREFERENCES</span><h2>探索设置</h2></div><button class="round close" data-icon="close" title="关闭"></button></div>
+ <div class="label">渲染画质</div><div class="row" id="quality"><button>流畅</button><button class="on">高清</button><button>极致</button></div>
+ <div class="label">光照时段</div><div class="row" id="time"><button class="on">落日</button><button>晴昼</button><button>晨曦</button><button>星夜</button></div>
+ <div class="label">天气</div><div class="row" id="weather"><button class="on">晴朗</button><button>薄雾</button><button>飘雪</button></div>
+ <label class="label" for="sens">视角灵敏度 <span id="sv">1.0</span></label><input type="range" id="sens" min=".35" max="2" value="1" step=".05">
+ <div id="help">移动 / 加速<span>W A S D　/　Shift</span><br>环视 / 变焦<span>拖动或双击锁定　/　滚轮</span><br>跳跃 / 乘船或下船<span>空格　/　E</span><br>飞行 / 上升与下降<span>F　/　空格与 Q</span><br>地图 / 摄影 / 隐藏界面<span>M　/　P　/　H</span><br>自动巡游 / 时段 / 声音<span>G　/　T　/　V</span><br>返回栈桥并召回木舟<span>Home</span></div>
+ </section>
+ <section class="panel" id="atlas" hidden>
+ <div class="head"><div><span class="en">EXPLORER'S MAP</span><h2>湖谷地图</h2></div><button class="round close" data-icon="close" title="关闭"></button></div>
+ <div class="atlasGrid"><div id="chart"><canvas id="map" width="720" height="720"></canvas><i id="here"></i></div><div id="routes"></div></div>
+ <p class="hint" id="progress"></p>
+ </section>
+</div>
+<button class="pill" id="endTour">点击画面或按 G 退出巡游</button><div id="notice" role="status"></div><div id="printing" hidden></div>
+<div id="load"><div><svg class="logo"><use href="#crest"/></svg><div class="word">云岫湖</div><span class="en">LAKE AUREL</span><div class="track"></div><div id="status">准备启程</div></div></div>
+<!--bundle--></body></html>

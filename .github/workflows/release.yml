@@ -1,0 +1,37 @@
+name: 构建离线游戏
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 构建并校验离线版
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run build
+          sha256sum --check release/Aurel.sha256
+          tag="v$(node -p 'require("./package.json").version')"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          zip -j "Lake-Aurel-$tag.zip" Aurel.html NOTICES.txt release/游玩说明.txt
+          unzip -t "Lake-Aurel-$tag.zip"
+          sha256sum "Lake-Aurel-$tag.zip" > SHA256SUMS.txt
+      - name: 发布游戏与校验值
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "Lake-Aurel-$TAG.zip" SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "云岫湖 · Lake Aurel $TAG" \
+            --notes-file release/notes.md
